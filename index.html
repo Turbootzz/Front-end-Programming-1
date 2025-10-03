@@ -7,7 +7,59 @@
     <title>Github Dashboard</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <header class="header">
+        <h1>GitHub Repository Dashboard</h1>
+      </header>
+
+      <main class="container">
+        <!-- Configuration Section -->
+        <section class="config-section">
+          <h2>Configuration</h2>
+          <div class="input-group">
+            <label for="github-token">GitHub Token:</label>
+            <input type="password" id="github-token" placeholder="Enter your GitHub token">
+            <button id="save-token">Save Token</button>
+          </div>
+          <div class="input-group">
+            <label for="repo-url">Repository URL:</label>
+            <input type="text" id="repo-url" placeholder="https://github.com/owner/repo">
+            <button id="load-dashboard">Load Dashboard</button>
+          </div>
+        </section>
+
+        <!-- Rate Limit Section -->
+        <section class="rate-limit-section" id="rate-limit-section" style="display: none;">
+          <h2>API Rate Limit</h2>
+          <div id="rate-limit-info"></div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section class="dashboard-section" id="dashboard-section" style="display: none;">
+          <div class="loading" id="loading">Loading...</div>
+
+          <!-- Repository Info -->
+          <div id="repo-info" class="card">
+            <h2>Repository Information</h2>
+            <div id="repo-details"></div>
+          </div>
+
+          <!-- Contributors -->
+          <div id="contributors" class="card">
+            <h2>Contributors</h2>
+            <div id="contributors-list"></div>
+          </div>
+
+          <!-- File Statistics -->
+          <div id="file-stats" class="card">
+            <h2>File Type Statistics (from Pull Requests)</h2>
+            <div id="file-stats-content"></div>
+          </div>
+        </section>
+
+        <div id="error-message" class="error" style="display: none;"></div>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
