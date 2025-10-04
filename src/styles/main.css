@@ -6,7 +6,8 @@
 
 :root {
   --primary-color: #24292f;
-  --secondary-color: #0969da;
+  --secondary-color: #da9f16;
+  --primary-hover-color: #000000;
   --background-color: #f6f8fa;
   --card-background: #ffffff;
   --border-color: #d0d7de;
@@ -28,18 +29,6 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-.header {
-  background-color: var(--primary-color);
-  color: white;
-  padding: 1.5rem 2rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.header h1 {
-  font-size: 1.75rem;
-  font-weight: 600;
 }
 
 .container {
@@ -101,7 +90,7 @@ input[type="password"]:focus {
 }
 
 button {
-  background-color: var(--secondary-color);
+  background-color: var(--primary-color);
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -113,11 +102,11 @@ button {
 }
 
 button:hover {
-  background-color: #0860ca;
+  background-color: var(--primary-hover-color);
 }
 
 button:active {
-  background-color: #0757ba;
+  background-color: #e1aa29;
 }
 
 .card {
@@ -300,10 +289,6 @@ button:active {
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
-  }
-
-  .header h1 {
-    font-size: 1.25rem;
   }
 
   .contributors-grid {

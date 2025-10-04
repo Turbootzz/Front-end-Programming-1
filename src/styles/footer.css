@@ -4,6 +4,7 @@
   padding: 2rem;
   margin-top: auto;
   border-top: 3px solid var(--secondary-color);
+  width: 100%;
 }
 
 .footer-content {

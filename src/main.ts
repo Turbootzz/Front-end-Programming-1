@@ -1,4 +1,5 @@
 import './styles/main.css';
+import './styles/header.css';
 import './styles/footer.css';
 import { githubAPI } from './services/api';
 import type { FileTypeStats, RateLimit, Repository, Contributor } from './services/api';
