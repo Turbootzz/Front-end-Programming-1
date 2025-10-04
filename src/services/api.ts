@@ -1,5 +1,3 @@
-import { encryptToken, decryptToken } from '../utils/crypto';
-
 const GITHUB_API_BASE = 'https://api.github.com';
 
 export interface RateLimit {
@@ -46,25 +44,29 @@ export interface FileTypeStats {
   };
 }
 
+/**
+ * GitHubAPI - Service class for interacting with GitHub API
+ */
 class GitHubAPI {
   private token: string | null = null;
 
-  setToken(token: string): void {
+  /**
+   * Set the GitHub API token
+   */
+  public setToken(token: string): void {
     this.token = token;
-    const encrypted = encryptToken(token);
-    localStorage.setItem('github_token', encrypted);
   }
 
-  getToken(): string | null {
-    if (!this.token) {
-      const encrypted = localStorage.getItem('github_token');
-      if (encrypted) {
-        this.token = decryptToken(encrypted);
-      }
-    }
+  /**
+   * Get the current GitHub API token
+   */
+  public getToken(): string | null {
     return this.token;
   }
 
+  /**
+   * Make an authenticated fetch request to GitHub API
+   */
   private async fetch(url: string): Promise<Response> {
     const headers: HeadersInit = {
       'Accept': 'application/vnd.github+json',
@@ -85,33 +87,51 @@ class GitHubAPI {
     return response;
   }
 
-  async getRateLimit(): Promise<RateLimit> {
+  /**
+   * Get GitHub API rate limit information
+   */
+  public async getRateLimit(): Promise<RateLimit> {
     const response = await this.fetch(`${GITHUB_API_BASE}/rate_limit`);
     const data = await response.json();
     return data.rate;
   }
 
-  async getRepository(owner: string, repo: string): Promise<Repository> {
+  /**
+   * Get repository information
+   */
+  public async getRepository(owner: string, repo: string): Promise<Repository> {
     const response = await this.fetch(`${GITHUB_API_BASE}/repos/${owner}/${repo}`);
     return await response.json();
   }
 
-  async getContributors(owner: string, repo: string): Promise<Contributor[]> {
+  /**
+   * Get repository contributors
+   */
+  public async getContributors(owner: string, repo: string): Promise<Contributor[]> {
     const response = await this.fetch(`${GITHUB_API_BASE}/repos/${owner}/${repo}/contributors`);
     return await response.json();
   }
 
-  async getPullRequests(owner: string, repo: string, state: string = 'all'): Promise<PullRequest[]> {
+  /**
+   * Get pull requests for a repository
+   */
+  public async getPullRequests(owner: string, repo: string, state: string = 'all'): Promise<PullRequest[]> {
     const response = await this.fetch(`${GITHUB_API_BASE}/repos/${owner}/${repo}/pulls?state=${state}&per_page=100`);
     return await response.json();
   }
 
-  async getPullRequestFiles(owner: string, repo: string, prNumber: number): Promise<PullRequestFile[]> {
+  /**
+   * Get files for a specific pull request
+   */
+  public async getPullRequestFiles(owner: string, repo: string, prNumber: number): Promise<PullRequestFile[]> {
     const response = await this.fetch(`${GITHUB_API_BASE}/repos/${owner}/${repo}/pulls/${prNumber}/files`);
     return await response.json();
   }
 
-  async getFileTypeStats(owner: string, repo: string): Promise<FileTypeStats> {
+  /**
+   * Get file type statistics from pull requests
+   */
+  public async getFileTypeStats(owner: string, repo: string): Promise<FileTypeStats> {
     // Get all pull requests
     const pullRequests = await this.getPullRequests(owner, repo);
 
@@ -147,13 +167,19 @@ class GitHubAPI {
     return stats;
   }
 
+  /**
+   * Extract file extension from filename
+   */
   private getFileExtension(filename: string): string {
     const parts = filename.split('.');
     if (parts.length === 1) return 'no extension';
     return parts[parts.length - 1];
   }
 
-  parseRepoUrl(url: string): { owner: string; repo: string } | null {
+  /**
+   * Parse a GitHub repository URL into owner and repo
+   */
+  public parseRepoUrl(url: string): { owner: string; repo: string } | null {
     // Support formats:
     // https://github.com/owner/repo
     // github.com/owner/repo

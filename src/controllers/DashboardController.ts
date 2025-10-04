@@ -1,0 +1,121 @@
+import { githubAPI } from '../services/api';
+import { StorageManager } from '../services/StorageManager';
+import { UIManager } from '../ui/UIManager';
+
+export class DashboardController {
+  private storageManager: StorageManager;
+  private uiManager: UIManager;
+
+  constructor() {
+    this.storageManager = new StorageManager();
+    this.uiManager = new UIManager();
+    this.initialize();
+  }
+
+  /**
+   * Initialize the dashboard and set up event listeners
+   */
+  private initialize(): void {
+    this.loadSavedToken();
+    this.setupEventListeners();
+  }
+
+  /**
+   * Load saved token from storage on page load
+   */
+  private loadSavedToken(): void {
+    const savedToken = this.storageManager.getToken();
+    if (savedToken) {
+      this.uiManager.setTokenInput(savedToken);
+      githubAPI.setToken(savedToken);
+    }
+  }
+
+  /**
+   * Set up event listeners for buttons
+   */
+  private setupEventListeners(): void {
+    const saveTokenBtn = document.getElementById('save-token') as HTMLButtonElement;
+    const loadDashboardBtn = document.getElementById('load-dashboard') as HTMLButtonElement;
+
+    saveTokenBtn.addEventListener('click', () => this.handleSaveToken());
+    loadDashboardBtn.addEventListener('click', () => this.handleLoadDashboard());
+  }
+
+  /**
+   * Handle save token button click
+   */
+  private handleSaveToken(): void {
+    try {
+      const token = this.uiManager.getTokenInput();
+
+      if (!token) {
+        this.uiManager.showError('Please enter a valid token');
+        return;
+      }
+
+      this.storageManager.saveToken(token);
+      githubAPI.setToken(token);
+      this.uiManager.showSuccess('Token saved successfully!');
+    } catch (error) {
+      this.uiManager.showError(error instanceof Error ? error.message : 'Failed to save token');
+    }
+  }
+
+  /**
+   * Handle load dashboard button click
+   */
+  private async handleLoadDashboard(): Promise<void> {
+    const repoUrl = this.uiManager.getRepoUrl();
+
+    if (!repoUrl) {
+      this.uiManager.showError('Please enter a repository URL');
+      return;
+    }
+
+    const parsed = githubAPI.parseRepoUrl(repoUrl);
+    if (!parsed) {
+      this.uiManager.showError(
+        'Invalid repository URL. Use format: https://github.com/owner/repo or owner/repo'
+      );
+      return;
+    }
+
+    await this.loadDashboard(parsed.owner, parsed.repo);
+  }
+
+  /**
+   * Load dashboard data for a repository
+   */
+  private async loadDashboard(owner: string, repo: string): Promise<void> {
+    this.uiManager.hideError();
+    this.uiManager.showLoading();
+    this.uiManager.showDashboard();
+
+    try {
+      // Fetch rate limit
+      const rateLimit = await githubAPI.getRateLimit();
+      this.uiManager.displayRateLimit(rateLimit);
+
+      // Fetch repository info
+      const repository = await githubAPI.getRepository(owner, repo);
+      this.uiManager.displayRepositoryInfo(repository);
+
+      // Fetch contributors
+      const contributors = await githubAPI.getContributors(owner, repo);
+      this.uiManager.displayContributors(contributors);
+
+      // Fetch file type stats
+      const fileStats = await githubAPI.getFileTypeStats(owner, repo);
+      this.uiManager.displayFileStats(fileStats);
+
+      this.uiManager.hideLoading();
+    } catch (error) {
+      this.uiManager.hideLoading();
+      this.uiManager.showError(
+        error instanceof Error ? error.message : 'An error occurred while loading the dashboard'
+      );
+      console.error('Dashboard error:', error);
+    }
+  }
+}
