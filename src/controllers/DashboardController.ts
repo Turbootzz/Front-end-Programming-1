@@ -1,6 +1,6 @@
-import { githubAPI } from '../services/api';
-import { StorageManager } from '../services/StorageManager';
-import { UIManager } from '../ui/UIManager';
+import { githubAPI } from "../services/api";
+import { StorageManager } from "../services/StorageManager";
+import { UIManager } from "../ui/UIManager";
 
 export class DashboardController {
   private storageManager: StorageManager;
@@ -12,17 +12,13 @@ export class DashboardController {
     this.initialize();
   }
 
-  /**
-   * Initialize the dashboard and set up event listeners
-   */
+  // Initialize the dashboard and set up event listeners
   private initialize(): void {
     this.loadSavedToken();
     this.setupEventListeners();
   }
 
-  /**
-   * Load saved token from storage on page load
-   */
+  // Load saved token from storage on page load
   private loadSavedToken(): void {
     const savedToken = this.storageManager.getToken();
     if (savedToken) {
@@ -31,52 +27,54 @@ export class DashboardController {
     }
   }
 
-  /**
-   * Set up event listeners for buttons
-   */
+  // Set up event listeners for buttons
   private setupEventListeners(): void {
-    const saveTokenBtn = document.getElementById('save-token') as HTMLButtonElement;
-    const loadDashboardBtn = document.getElementById('load-dashboard') as HTMLButtonElement;
+    const saveTokenBtn = document.getElementById(
+      "save-token",
+    ) as HTMLButtonElement;
+    const loadDashboardBtn = document.getElementById(
+      "load-dashboard",
+    ) as HTMLButtonElement;
 
-    saveTokenBtn.addEventListener('click', () => this.handleSaveToken());
-    loadDashboardBtn.addEventListener('click', () => this.handleLoadDashboard());
+    saveTokenBtn.addEventListener("click", () => this.handleSaveToken());
+    loadDashboardBtn.addEventListener("click", () =>
+      this.handleLoadDashboard(),
+    );
   }
 
-  /**
-   * Handle save token button click
-   */
+  // Handle save token button click
   private handleSaveToken(): void {
     try {
       const token = this.uiManager.getTokenInput();
 
       if (!token) {
-        this.uiManager.showError('Please enter a valid token');
+        this.uiManager.showError("Please enter a valid token");
         return;
       }
 
       this.storageManager.saveToken(token);
       githubAPI.setToken(token);
-      this.uiManager.showSuccess('Token saved successfully!');
+      this.uiManager.showSuccess("Token saved successfully!");
     } catch (error) {
-      this.uiManager.showError(error instanceof Error ? error.message : 'Failed to save token');
+      this.uiManager.showError(
+        error instanceof Error ? error.message : "Failed to save token",
+      );
     }
   }
 
-  /**
-   * Handle load dashboard button click
-   */
+  // Handle load dashboard button click
   private async handleLoadDashboard(): Promise<void> {
     const repoUrl = this.uiManager.getRepoUrl();
 
     if (!repoUrl) {
-      this.uiManager.showError('Please enter a repository URL');
+      this.uiManager.showError("Please enter a repository URL");
       return;
     }
 
     const parsed = githubAPI.parseRepoUrl(repoUrl);
     if (!parsed) {
       this.uiManager.showError(
-        'Invalid repository URL. Use format: https://github.com/owner/repo or owner/repo'
+        "Invalid repository URL. Use format: https://github.com/owner/repo or owner/repo",
       );
       return;
     }
@@ -84,9 +82,7 @@ export class DashboardController {
     await this.loadDashboard(parsed.owner, parsed.repo);
   }
 
-  /**
-   * Load dashboard data for a repository
-   */
+  // Load dashboard data for a repository
   private async loadDashboard(owner: string, repo: string): Promise<void> {
     this.uiManager.hideError();
     this.uiManager.showLoading();
@@ -113,9 +109,11 @@ export class DashboardController {
     } catch (error) {
       this.uiManager.hideLoading();
       this.uiManager.showError(
-        error instanceof Error ? error.message : 'An error occurred while loading the dashboard'
+        error instanceof Error
+          ? error.message
+          : "An error occurred while loading the dashboard",
       );
-      console.error('Dashboard error:', error);
+      console.error("Dashboard error:", error);
     }
   }
 }

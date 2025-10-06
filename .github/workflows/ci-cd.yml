@@ -2,17 +2,17 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 env:
   DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/github-dashboard
-  NODE_VERSION: '24'
+  NODE_VERSION: "24"
 
 jobs:
   lint:
-    name: Lint Code
+    name: Lint and Format
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -22,10 +22,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run Prettier
+        run: npx prettier --check .
 
       - name: Run ESLint
         run: npm run lint
@@ -42,7 +45,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
