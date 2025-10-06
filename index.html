@@ -16,24 +16,31 @@
         <!-- Configuration Section -->
         <section class="config-section">
           <h2>Configuration</h2>
-          <div class="input-group">
+          <form class="input-group" id="token-form">
             <label for="github-token">GitHub Token:</label>
             <input
               type="password"
               id="github-token"
               placeholder="Enter your GitHub token"
+              pattern="^gh[a-zA-Z0-9_]{1,}$"
+              title="Enter a valid GitHub token (must start with 'gh')"
+              required
+              minlength="20"
             />
-            <button id="save-token">Save Token</button>
-          </div>
-          <div class="input-group">
+            <button type="submit" id="save-token">Save Token</button>
+          </form>
+          <form class="input-group" id="repo-form">
             <label for="repo-url">Repository URL:</label>
             <input
               type="text"
               id="repo-url"
               placeholder="https://github.com/owner/repo"
+              pattern=".*github\.com.*|.+/.+"
+              title="Enter a valid GitHub repository URL (e.g., https://github.com/owner/repo or owner/repo)"
+              required
             />
-            <button id="load-dashboard">Load Dashboard</button>
-          </div>
+            <button type="submit" id="load-dashboard">Load Dashboard</button>
+          </form>
         </section>
 
         <!-- Rate Limit Section -->

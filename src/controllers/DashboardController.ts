@@ -27,19 +27,20 @@ export class DashboardController {
     }
   }
 
-  // Set up event listeners for buttons
+  // Set up event listeners for forms
   private setupEventListeners(): void {
-    const saveTokenBtn = document.getElementById(
-      "save-token",
-    ) as HTMLButtonElement;
-    const loadDashboardBtn = document.getElementById(
-      "load-dashboard",
-    ) as HTMLButtonElement;
+    const tokenForm = document.getElementById("token-form") as HTMLFormElement;
+    const repoForm = document.getElementById("repo-form") as HTMLFormElement;
 
-    saveTokenBtn.addEventListener("click", () => this.handleSaveToken());
-    loadDashboardBtn.addEventListener("click", () =>
-      this.handleLoadDashboard(),
-    );
+    tokenForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.handleSaveToken();
+    });
+
+    repoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.handleLoadDashboard();
+    });
   }
 
   // Handle save token button click
