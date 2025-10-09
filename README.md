@@ -5,6 +5,7 @@ A modern, responsive web application for visualizing GitHub repository statistic
 ## 📋 Overview
 
 This project is a GitHub repository dashboard that allows users to view detailed information about any public GitHub repository, including:
+
 - Repository information (stars, forks, language, creation date)
 - Contributor statistics with avatars and contribution counts
 - File type statistics from pull requests
@@ -129,17 +130,20 @@ src/
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/Turbootzz/fep1-eindopdracht-Turbootzz.git
 cd fep1-eindopdracht-Turbootzz
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Create a `.env` file (optional - for custom encryption key):
+
 ```bash
 VITE_ENCRYPTION_KEY=your-random-encryption-key
 ```
@@ -147,6 +151,7 @@ VITE_ENCRYPTION_KEY=your-random-encryption-key
 ### Development
 
 Run the development server:
+
 ```bash
 npm run dev
 ```
@@ -156,11 +161,13 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 ### Build
 
 Build for production:
+
 ```bash
 npm run build
 ```
 
 Preview production build:
+
 ```bash
 npm run preview
 ```
@@ -168,6 +175,7 @@ npm run preview
 ### Linting
 
 Run ESLint:
+
 ```bash
 npm run lint
 ```
