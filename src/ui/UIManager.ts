@@ -4,7 +4,19 @@ import type {
   Repository,
   Contributor,
 } from "../services/api";
+import {
+  formatDate,
+  formatTime,
+  formatUnixTime,
+  calculatePercentage,
+  pluralize,
+  formatNumber,
+} from "../utils/formatters";
 
+/**
+ * Manages all UI interactions and DOM manipulations
+ * Responsible for displaying data and handling user feedback
+ */
 export class UIManager {
   private readonly elements: {
     githubTokenInput: HTMLInputElement;
@@ -93,8 +105,11 @@ export class UIManager {
   public displayRateLimit(rateLimit: RateLimit): void {
     this.elements.rateLimitSection.style.display = "block";
 
-    const resetDate = new Date(rateLimit.reset * 1000);
-    const percentage = (rateLimit.remaining / rateLimit.limit) * 100;
+    const percentage = calculatePercentage(
+      rateLimit.remaining,
+      rateLimit.limit,
+    );
+    const resetTime = formatUnixTime(rateLimit.reset);
 
     this.elements.rateLimitInfo.textContent = "";
 
@@ -107,12 +122,9 @@ export class UIManager {
     );
     const usageItem = this.createRateLimitItem(
       "Usage:",
-      `${percentage.toFixed(1)}% remaining`,
+      `${percentage}% remaining`,
     );
-    const resetItem = this.createRateLimitItem(
-      "Resets at:",
-      resetDate.toLocaleTimeString(),
-    );
+    const resetItem = this.createRateLimitItem("Resets at:", resetTime);
 
     infoContainer.appendChild(remainingItem);
     infoContainer.appendChild(usageItem);
@@ -122,7 +134,10 @@ export class UIManager {
   }
 
   public displayRepositoryInfo(repo: Repository): void {
-    const createdDate = new Date(repo.created_at);
+    const createdDateStr = formatDate(repo.created_at);
+    const createdTimeStr = formatTime(repo.created_at);
+    const starsFormatted = formatNumber(repo.stargazers_count);
+    const forksFormatted = formatNumber(repo.forks_count);
 
     this.elements.repoDetails.textContent = "";
 
@@ -133,7 +148,7 @@ export class UIManager {
     grid.appendChild(
       this.createDetailItem(
         "Created At",
-        `${createdDate.toLocaleDateString()} at ${createdDate.toLocaleTimeString()}`,
+        `${createdDateStr} at ${createdTimeStr}`,
       ),
     );
     grid.appendChild(
@@ -148,12 +163,8 @@ export class UIManager {
         repo.language || "Not specified",
       ),
     );
-    grid.appendChild(
-      this.createDetailItem("Stars", repo.stargazers_count.toString()),
-    );
-    grid.appendChild(
-      this.createDetailItem("Forks", repo.forks_count.toString()),
-    );
+    grid.appendChild(this.createDetailItem("Stars", starsFormatted));
+    grid.appendChild(this.createDetailItem("Forks", forksFormatted));
 
     const urlItem = document.createElement("div");
     urlItem.className = "repo-detail-item";
@@ -212,7 +223,8 @@ export class UIManager {
       showAllButton.setAttribute("aria-expanded", "false");
 
       showAllButton.addEventListener("click", () => {
-        const isExpanded = showAllButton.getAttribute("aria-expanded") === "true";
+        const isExpanded =
+          showAllButton.getAttribute("aria-expanded") === "true";
 
         if (isExpanded) {
           // Collapse: show only initial contributors
@@ -260,8 +272,10 @@ export class UIManager {
 
     const contributions = document.createElement("div");
     contributions.className = "contributor-contributions";
-    const contributionText =
-      contributor.contributions === 1 ? "contribution" : "contributions";
+    const contributionText = pluralize(
+      contributor.contributions,
+      "contribution",
+    );
     contributions.textContent = `${contributor.contributions} ${contributionText}`;
 
     info.appendChild(nameLink);

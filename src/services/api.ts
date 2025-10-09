@@ -1,11 +1,17 @@
 const GITHUB_API_BASE = "https://api.github.com";
 
+/**
+ * GitHub API rate limit information
+ */
 export interface RateLimit {
   limit: number;
   remaining: number;
   reset: number;
 }
 
+/**
+ * GitHub repository information
+ */
 export interface Repository {
   name: string;
   full_name: string;
@@ -17,6 +23,9 @@ export interface Repository {
   forks_count: number;
 }
 
+/**
+ * GitHub contributor information
+ */
 export interface Contributor {
   login: string;
   avatar_url: string;
@@ -24,18 +33,27 @@ export interface Contributor {
   html_url: string;
 }
 
+/**
+ * GitHub pull request information
+ */
 export interface PullRequest {
   number: number;
   title: string;
   state: string;
 }
 
+/**
+ * GitHub pull request file changes
+ */
 export interface PullRequestFile {
   filename: string;
   additions: number;
   deletions: number;
 }
 
+/**
+ * File type statistics aggregated from pull requests
+ */
 export interface FileTypeStats {
   [extension: string]: {
     files: number;
@@ -44,20 +62,35 @@ export interface FileTypeStats {
   };
 }
 
+/**
+ * Service class for interacting with the GitHub REST API
+ * Handles authentication, rate limiting, and data fetching
+ */
 class GitHubAPI {
   private token: string | null = null;
 
-  // Set the GitHub API token
+  /**
+   * Sets the GitHub personal access token for authenticated requests
+   * @param token - GitHub personal access token
+   */
   public setToken(token: string): void {
     this.token = token;
   }
 
-  // Get the current GitHub API token
+  /**
+   * Gets the currently stored GitHub API token
+   * @returns The stored token or null if not set
+   */
   public getToken(): string | null {
     return this.token;
   }
 
-  // Make an authenticated fetch request to GitHub API
+  /**
+   * Makes an authenticated fetch request to the GitHub API
+   * @param url - Full GitHub API endpoint URL
+   * @returns Promise resolving to the fetch Response
+   * @throws {Error} If the request fails or returns non-OK status
+   */
   private async fetch(url: string): Promise<Response> {
     const headers: HeadersInit = {
       Accept: "application/vnd.github+json",
@@ -80,14 +113,22 @@ class GitHubAPI {
     return response;
   }
 
-  // Get GitHub API rate limit information
+  /**
+   * Fetches current GitHub API rate limit information
+   * @returns Promise resolving to rate limit data
+   */
   public async getRateLimit(): Promise<RateLimit> {
     const response = await this.fetch(`${GITHUB_API_BASE}/rate_limit`);
     const data = await response.json();
     return data.rate;
   }
 
-  // Get repository information
+  /**
+   * Fetches repository information from GitHub
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @returns Promise resolving to repository data
+   */
   public async getRepository(owner: string, repo: string): Promise<Repository> {
     const response = await this.fetch(
       `${GITHUB_API_BASE}/repos/${owner}/${repo}`,
@@ -95,7 +136,12 @@ class GitHubAPI {
     return await response.json();
   }
 
-  // Get repository contributors
+  /**
+   * Fetches list of contributors for a repository
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @returns Promise resolving to array of contributors
+   */
   public async getContributors(
     owner: string,
     repo: string,
@@ -106,7 +152,13 @@ class GitHubAPI {
     return await response.json();
   }
 
-  // Get pull requests for a repository
+  /**
+   * Fetches pull requests for a repository
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @param state - Pull request state filter (default: "all")
+   * @returns Promise resolving to array of pull requests
+   */
   public async getPullRequests(
     owner: string,
     repo: string,
@@ -118,7 +170,13 @@ class GitHubAPI {
     return await response.json();
   }
 
-  // Get files for a specific pull request
+  /**
+   * Fetches files changed in a specific pull request
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @param prNumber - Pull request number
+   * @returns Promise resolving to array of changed files
+   */
   public async getPullRequestFiles(
     owner: string,
     repo: string,
@@ -130,7 +188,13 @@ class GitHubAPI {
     return await response.json();
   }
 
-  // Get file type statistics from pull requests
+  /**
+   * Analyzes pull requests and aggregates file type statistics
+   * Processes first 20 PRs to avoid rate limiting
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @returns Promise resolving to file type statistics object
+   */
   public async getFileTypeStats(
     owner: string,
     repo: string,
@@ -170,14 +234,23 @@ class GitHubAPI {
     return stats;
   }
 
-  // Extract file extension from filename
+  /**
+   * Extracts file extension from a filename
+   * @param filename - File name to parse
+   * @returns File extension or "no extension" if none found
+   */
   private getFileExtension(filename: string): string {
     const parts = filename.split(".");
     if (parts.length === 1) return "no extension";
     return parts[parts.length - 1];
   }
 
-  // Parse a GitHub repository URL into owner and repo
+  /**
+   * Parses a GitHub repository URL into owner and repo components
+   * Supports multiple URL formats: full URL, github.com URL, or owner/repo
+   * @param url - Repository URL or owner/repo string
+   * @returns Object with owner and repo, or null if parsing fails
+   */
   public parseRepoUrl(url: string): { owner: string; repo: string } | null {
     // Support formats:
     // https://github.com/owner/repo

@@ -46,12 +46,19 @@
 }
 
 /* Both dark mode conditions */
-:is(:root:not([data-theme="light"]), :root[data-theme="dark"]) .rate-limit-section {
+:is(:root:not([data-theme="light"]), :root[data-theme="dark"])
+  .rate-limit-section {
   background-color: var(--warning-background) !important;
   border-color: #ffd86e !important;
 }
 
-:is(:root:not([data-theme="light"]), :root[data-theme="dark"]) :is(.rate-limit-section, .rate-limit-section h2, .rate-limit-item strong, .rate-limit-item span) {
+:is(:root:not([data-theme="light"]), :root[data-theme="dark"])
+  :is(
+    .rate-limit-section,
+    .rate-limit-section h2,
+    .rate-limit-item strong,
+    .rate-limit-item span
+  ) {
   color: #ffd86e;
 }
 
@@ -225,7 +232,8 @@ button:active {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -313,7 +321,8 @@ button:active {
 }
 
 @keyframes cardBounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(-2px);
   }
   50% {
@@ -417,10 +426,9 @@ button:active {
   color: var(--text-primary);
 }
 
-
 /* -- Zebra striping and hover effects for readability -- */
 
-.file-stats-table tr:not(:first-child):hover {
+.file-stats-table tbody tr:hover {
   background-color: var(--background-color);
 }
 

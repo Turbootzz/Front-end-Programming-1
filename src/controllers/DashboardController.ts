@@ -3,11 +3,19 @@ import { StorageManager } from "../services/StorageManager";
 import { ThemeManager } from "../services/ThemeManager";
 import { UIManager } from "../ui/UIManager";
 
+/**
+ * Main controller for the GitHub Dashboard application
+ * Manages coordination between storage, theme, UI, and API services
+ */
 export class DashboardController {
   private storageManager: StorageManager;
   private themeManager: ThemeManager;
   private uiManager: UIManager;
 
+  /**
+   * Creates a new DashboardController instance
+   * Initializes all service managers and sets up the application
+   */
   constructor() {
     this.storageManager = new StorageManager();
     this.themeManager = new ThemeManager();
@@ -15,13 +23,19 @@ export class DashboardController {
     this.initialize();
   }
 
-  // Initialize the dashboard and set up event listeners
+  /**
+   * Initializes the dashboard and sets up event listeners
+   * Called automatically during construction
+   */
   private initialize(): void {
     this.loadSavedToken();
     this.setupEventListeners();
   }
 
-  // Load saved token from storage on page load
+  /**
+   * Loads saved GitHub token from storage and populates the input field
+   * If a token exists, it is automatically set in the API service
+   */
   private loadSavedToken(): void {
     const savedToken = this.storageManager.getToken();
     if (savedToken) {
@@ -30,7 +44,10 @@ export class DashboardController {
     }
   }
 
-  // Set up event listeners for forms and theme toggle
+  /**
+   * Sets up event listeners for forms and theme toggle button
+   * Handles token submission, repository loading, and theme switching
+   */
   private setupEventListeners(): void {
     const tokenForm = document.getElementById("token-form") as HTMLFormElement;
     const repoForm = document.getElementById("repo-form") as HTMLFormElement;
@@ -54,12 +71,14 @@ export class DashboardController {
     this.updateThemeIcon();
   }
 
-  // Handle theme toggle button click
+  /**
+   * Handles theme toggle button click
+   * Switches between light and dark modes and updates accessibility attributes
+   */
   private handleThemeToggle(): void {
     const newTheme = this.themeManager.toggleTheme();
     this.updateThemeIcon();
 
-    // Update aria-label for accessibility
     const themeToggle = document.getElementById(
       "theme-toggle",
     ) as HTMLButtonElement;
@@ -69,11 +88,12 @@ export class DashboardController {
     );
   }
 
-  // Update theme toggle icon
+  /**
+   * Updates the theme toggle button icon based on current theme
+   * Shows sun (☀️) in dark mode, moon (🌙) in light mode
+   */
   private updateThemeIcon(): void {
-    const themeIcon = document.querySelector(
-      ".theme-icon",
-    ) as HTMLSpanElement;
+    const themeIcon = document.querySelector(".theme-icon") as HTMLSpanElement;
     const effectiveTheme = this.themeManager.getEffectiveTheme();
 
     if (themeIcon) {
@@ -81,7 +101,11 @@ export class DashboardController {
     }
   }
 
-  // Handle save token button click
+  /**
+   * Handles saving the GitHub token to local storage
+   * Validates token input and shows success or error messages
+   * @throws {Error} If token is invalid or storage operation fails
+   */
   private handleSaveToken(): void {
     try {
       const token = this.uiManager.getTokenInput();
@@ -101,13 +125,17 @@ export class DashboardController {
     }
   }
 
-  // Handle load dashboard button click
-  private async handleLoadDashboard(): Promise<void> {
+  /**
+   * Handles repository URL submission
+   * Validates and parses the URL, then loads dashboard data
+   * @returns Promise that resolves when dashboard loading is complete
+   */
+  private handleLoadDashboard(): Promise<void> {
     const repoUrl = this.uiManager.getRepoUrl();
 
     if (!repoUrl) {
       this.uiManager.showError("Please enter a repository URL");
-      return;
+      return Promise.resolve();
     }
 
     const parsed = githubAPI.parseRepoUrl(repoUrl);
@@ -115,44 +143,50 @@ export class DashboardController {
       this.uiManager.showError(
         "Invalid repository URL. Use format: https://github.com/owner/repo or owner/repo",
       );
-      return;
+      return Promise.resolve();
     }
 
-    await this.loadDashboard(parsed.owner, parsed.repo);
+    return this.loadDashboard(parsed.owner, parsed.repo);
   }
 
-  // Load dashboard data for a repository
-  private async loadDashboard(owner: string, repo: string): Promise<void> {
+  /**
+   * Loads and displays dashboard data for a GitHub repository
+   * Fetches rate limit, repository info, contributors, and file statistics
+   * @param owner - Repository owner username
+   * @param repo - Repository name
+   * @returns Promise that resolves when all data is loaded and displayed
+   */
+  private loadDashboard(owner: string, repo: string): Promise<void> {
     this.uiManager.hideError();
     this.uiManager.showLoading();
     this.uiManager.showDashboard();
 
-    try {
-      // Fetch rate limit
-      const rateLimit = await githubAPI.getRateLimit();
-      this.uiManager.displayRateLimit(rateLimit);
-
-      // Fetch repository info
-      const repository = await githubAPI.getRepository(owner, repo);
-      this.uiManager.displayRepositoryInfo(repository);
-
-      // Fetch contributors
-      const contributors = await githubAPI.getContributors(owner, repo);
-      this.uiManager.displayContributors(contributors);
-
-      // Fetch file type stats
-      const fileStats = await githubAPI.getFileTypeStats(owner, repo);
-      this.uiManager.displayFileStats(fileStats);
-
-      this.uiManager.hideLoading();
-    } catch (error) {
-      this.uiManager.hideLoading();
-      this.uiManager.showError(
-        error instanceof Error
-          ? error.message
-          : "An error occurred while loading the dashboard",
-      );
-      console.error("Dashboard error:", error);
-    }
+    return githubAPI
+      .getRateLimit()
+      .then((rateLimit) => {
+        this.uiManager.displayRateLimit(rateLimit);
+        return githubAPI.getRepository(owner, repo);
+      })
+      .then((repository) => {
+        this.uiManager.displayRepositoryInfo(repository);
+        return githubAPI.getContributors(owner, repo);
+      })
+      .then((contributors) => {
+        this.uiManager.displayContributors(contributors);
+        return githubAPI.getFileTypeStats(owner, repo);
+      })
+      .then((fileStats) => {
+        this.uiManager.displayFileStats(fileStats);
+        this.uiManager.hideLoading();
+      })
+      .catch((error) => {
+        this.uiManager.hideLoading();
+        this.uiManager.showError(
+          error instanceof Error
+            ? error.message
+            : "An error occurred while loading the dashboard",
+        );
+        console.error("Dashboard error:", error);
+      });
   }
 }

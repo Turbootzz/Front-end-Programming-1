@@ -57,7 +57,6 @@
   transition: transform 0.3s ease;
 }
 
-
 /* Tablet and up */
 @media (min-width: 768px) {
   .header {
