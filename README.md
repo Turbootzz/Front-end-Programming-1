@@ -14,7 +14,7 @@ This project is a GitHub repository dashboard that allows users to view detailed
 
 Built as a school assignment for **Front-end Programming 1** course.
 
-**Deployed on: ** https://github-dashboard.turboot.com/
+**Deployed on:** https://github-dashboard.turboot.com/
 
 ## ✨ Features
 
