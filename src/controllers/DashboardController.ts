@@ -1,13 +1,16 @@
 import { githubAPI } from "../services/api";
 import { StorageManager } from "../services/StorageManager";
+import { ThemeManager } from "../services/ThemeManager";
 import { UIManager } from "../ui/UIManager";
 
 export class DashboardController {
   private storageManager: StorageManager;
+  private themeManager: ThemeManager;
   private uiManager: UIManager;
 
   constructor() {
     this.storageManager = new StorageManager();
+    this.themeManager = new ThemeManager();
     this.uiManager = new UIManager();
     this.initialize();
   }
@@ -27,10 +30,13 @@ export class DashboardController {
     }
   }
 
-  // Set up event listeners for forms
+  // Set up event listeners for forms and theme toggle
   private setupEventListeners(): void {
     const tokenForm = document.getElementById("token-form") as HTMLFormElement;
     const repoForm = document.getElementById("repo-form") as HTMLFormElement;
+    const themeToggle = document.getElementById(
+      "theme-toggle",
+    ) as HTMLButtonElement;
 
     tokenForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -41,6 +47,38 @@ export class DashboardController {
       e.preventDefault();
       this.handleLoadDashboard();
     });
+
+    themeToggle.addEventListener("click", () => this.handleThemeToggle());
+
+    // Update icon on load
+    this.updateThemeIcon();
+  }
+
+  // Handle theme toggle button click
+  private handleThemeToggle(): void {
+    const newTheme = this.themeManager.toggleTheme();
+    this.updateThemeIcon();
+
+    // Update aria-label for accessibility
+    const themeToggle = document.getElementById(
+      "theme-toggle",
+    ) as HTMLButtonElement;
+    themeToggle.setAttribute(
+      "aria-label",
+      `Switch to ${newTheme === "dark" ? "light" : "dark"} mode`,
+    );
+  }
+
+  // Update theme toggle icon
+  private updateThemeIcon(): void {
+    const themeIcon = document.querySelector(
+      ".theme-icon",
+    ) as HTMLSpanElement;
+    const effectiveTheme = this.themeManager.getEffectiveTheme();
+
+    if (themeIcon) {
+      themeIcon.textContent = effectiveTheme === "dark" ? "☀️" : "🌙";
+    }
   }
 
   // Handle save token button click

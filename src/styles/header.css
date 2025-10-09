@@ -1,18 +1,70 @@
+/* Mobile First: Base styles for mobile */
 .header {
   background-color: var(--primary-color);
   color: white;
-  padding: 1.5rem 2rem;
+  padding: 1rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-bottom: 3px solid var(--secondary-color);
   width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .header h1 {
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  margin: 0;
 }
 
-@media (max-width: 768px) {
+.theme-toggle {
+  background-color: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 0.5rem;
+  border-radius: 50%;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: rotate(20deg);
+}
+
+/* :focus-visible for accessibility (keyboard selection) */
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--secondary-color);
+  outline-offset: 2px;
+}
+
+.theme-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.3s ease;
+}
+
+
+/* Tablet and up */
+@media (min-width: 768px) {
+  .header {
+    padding: 1.5rem 2rem;
+  }
+
   .header h1 {
-    font-size: 1.25rem;
+    font-size: 1.75rem;
   }
 }

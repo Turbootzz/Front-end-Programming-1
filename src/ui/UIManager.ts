@@ -183,41 +183,93 @@ export class UIManager {
       return;
     }
 
+    const INITIAL_DISPLAY_COUNT = 12;
+    const hasMoreContributors = contributors.length > INITIAL_DISPLAY_COUNT;
+
     const grid = document.createElement("div");
     grid.className = "contributors-grid";
 
-    contributors.forEach((contributor) => {
-      const card = document.createElement("div");
-      card.className = "contributor-card";
+    // Display initial set of contributors
+    const initialContributors = hasMoreContributors
+      ? contributors.slice(0, INITIAL_DISPLAY_COUNT)
+      : contributors;
 
-      const avatar = document.createElement("img");
-      avatar.src = contributor.avatar_url;
-      avatar.alt = contributor.login;
-      avatar.className = "contributor-avatar";
-
-      const info = document.createElement("div");
-      info.className = "contributor-info";
-
-      const nameLink = document.createElement("a");
-      nameLink.href = contributor.html_url;
-      nameLink.target = "_blank";
-      nameLink.className = "contributor-name";
-      nameLink.textContent = contributor.login;
-
-      const contributions = document.createElement("div");
-      contributions.className = "contributor-contributions";
-      const contributionText =
-        contributor.contributions === 1 ? "contribution" : "contributions";
-      contributions.textContent = `${contributor.contributions} ${contributionText}`;
-
-      info.appendChild(nameLink);
-      info.appendChild(contributions);
-      card.appendChild(avatar);
-      card.appendChild(info);
+    initialContributors.forEach((contributor) => {
+      const card = this.createContributorCard(contributor);
       grid.appendChild(card);
     });
 
     this.elements.contributorsList.appendChild(grid);
+
+    // Add "Show All" button if there are more contributors
+    if (hasMoreContributors) {
+      const buttonContainer = document.createElement("div");
+      buttonContainer.className = "show-all-container";
+
+      const showAllButton = document.createElement("button");
+      showAllButton.className = "show-all-button";
+      showAllButton.textContent = `Show All ${contributors.length} Contributors`;
+      showAllButton.setAttribute("aria-expanded", "false");
+
+      showAllButton.addEventListener("click", () => {
+        const isExpanded = showAllButton.getAttribute("aria-expanded") === "true";
+
+        if (isExpanded) {
+          // Collapse: show only initial contributors
+          grid.textContent = "";
+          initialContributors.forEach((contributor) => {
+            const card = this.createContributorCard(contributor);
+            grid.appendChild(card);
+          });
+          showAllButton.textContent = `Show All ${contributors.length} Contributors`;
+          showAllButton.setAttribute("aria-expanded", "false");
+        } else {
+          // Expand: show all contributors
+          grid.textContent = "";
+          contributors.forEach((contributor) => {
+            const card = this.createContributorCard(contributor);
+            grid.appendChild(card);
+          });
+          showAllButton.textContent = "Show Less";
+          showAllButton.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      buttonContainer.appendChild(showAllButton);
+      this.elements.contributorsList.appendChild(buttonContainer);
+    }
+  }
+
+  private createContributorCard(contributor: Contributor): HTMLDivElement {
+    const card = document.createElement("div");
+    card.className = "contributor-card";
+
+    const avatar = document.createElement("img");
+    avatar.src = contributor.avatar_url;
+    avatar.alt = contributor.login;
+    avatar.className = "contributor-avatar";
+
+    const info = document.createElement("div");
+    info.className = "contributor-info";
+
+    const nameLink = document.createElement("a");
+    nameLink.href = contributor.html_url;
+    nameLink.target = "_blank";
+    nameLink.className = "contributor-name";
+    nameLink.textContent = contributor.login;
+
+    const contributions = document.createElement("div");
+    contributions.className = "contributor-contributions";
+    const contributionText =
+      contributor.contributions === 1 ? "contribution" : "contributions";
+    contributions.textContent = `${contributor.contributions} ${contributionText}`;
+
+    info.appendChild(nameLink);
+    info.appendChild(contributions);
+    card.appendChild(avatar);
+    card.appendChild(info);
+
+    return card;
   }
 
   public displayFileStats(stats: FileTypeStats): void {
