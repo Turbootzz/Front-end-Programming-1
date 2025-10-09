@@ -30,6 +30,7 @@ export class DashboardController {
   private initialize(): void {
     this.loadSavedToken();
     this.setupEventListeners();
+    this.updateThemeIcon();
   }
 
   /**
@@ -46,59 +47,32 @@ export class DashboardController {
 
   /**
    * Sets up event listeners for forms and theme toggle button
-   * Handles token submission, repository loading, and theme switching
+   * Delegates to UIManager for DOM access
    */
   private setupEventListeners(): void {
-    const tokenForm = document.getElementById("token-form") as HTMLFormElement;
-    const repoForm = document.getElementById("repo-form") as HTMLFormElement;
-    const themeToggle = document.getElementById(
-      "theme-toggle",
-    ) as HTMLButtonElement;
-
-    tokenForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      this.handleSaveToken();
-    });
-
-    repoForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      this.handleLoadDashboard();
-    });
-
-    themeToggle.addEventListener("click", () => this.handleThemeToggle());
-
-    // Update icon on load
-    this.updateThemeIcon();
-  }
-
-  /**
-   * Handles theme toggle button click
-   * Switches between light and dark modes and updates accessibility attributes
-   */
-  private handleThemeToggle(): void {
-    const newTheme = this.themeManager.toggleTheme();
-    this.updateThemeIcon();
-
-    const themeToggle = document.getElementById(
-      "theme-toggle",
-    ) as HTMLButtonElement;
-    themeToggle.setAttribute(
-      "aria-label",
-      `Switch to ${newTheme === "dark" ? "light" : "dark"} mode`,
+    this.uiManager.setupEventListeners(
+      () => this.handleSaveToken(),
+      () => this.handleLoadDashboard(),
+      () => this.handleThemeToggle(),
     );
   }
 
   /**
+   * Handles theme toggle button click
+   * Switches between light and dark modes and updates UI
+   */
+  private handleThemeToggle(): void {
+    this.themeManager.toggleTheme();
+    this.updateThemeIcon();
+  }
+
+  /**
    * Updates the theme toggle button icon based on current theme
-   * Shows sun (☀️) in dark mode, moon (🌙) in light mode
+   * Delegates to UIManager for DOM manipulation
    */
   private updateThemeIcon(): void {
-    const themeIcon = document.querySelector(".theme-icon") as HTMLSpanElement;
     const effectiveTheme = this.themeManager.getEffectiveTheme();
-
-    if (themeIcon) {
-      themeIcon.textContent = effectiveTheme === "dark" ? "☀️" : "🌙";
-    }
+    this.uiManager.updateThemeButton(effectiveTheme);
   }
 
   /**

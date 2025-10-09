@@ -27,8 +27,17 @@ export class ThemeManager {
 
   /**
    * Apply theme to document
+   * Returns the theme that should be applied to allow UI layer to handle DOM
    */
   private applyTheme(theme: "light" | "dark" | "auto"): void {
+    this.applyThemeToDOM(theme);
+  }
+
+  /**
+   * Applies theme to DOM (should be called by UI layer in production)
+   * @param theme - Theme to apply
+   */
+  public applyThemeToDOM(theme: "light" | "dark" | "auto"): void {
     const html = document.documentElement;
 
     if (theme === "auto") {
