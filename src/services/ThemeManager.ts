@@ -1,33 +1,43 @@
+/**
+ * Manages application theme (light/dark/auto mode)
+ * Handles theme persistence and system preference detection
+ */
 export class ThemeManager {
   private readonly THEME_KEY = "theme";
   private currentTheme: "light" | "dark" | "auto";
 
+  /**
+   * Creates a new ThemeManager instance
+   * Loads saved theme from localStorage and applies it
+   */
   constructor() {
     this.currentTheme = this.loadTheme();
     this.applyTheme(this.currentTheme);
   }
 
   /**
-   * Load saved theme from localStorage
+   * Loads saved theme preference from localStorage
+   * @returns Saved theme or "auto" as default
    */
   private loadTheme(): "light" | "dark" | "auto" {
     const saved = localStorage.getItem(this.THEME_KEY);
     if (saved === "light" || saved === "dark" || saved === "auto") {
       return saved;
     }
-    return "auto"; // Default to auto (system preference)
+    return "auto";
   }
 
   /**
-   * Save theme to localStorage
+   * Saves theme preference to localStorage
+   * @param theme - Theme to save
    */
   private saveTheme(theme: "light" | "dark" | "auto"): void {
     localStorage.setItem(this.THEME_KEY, theme);
   }
 
   /**
-   * Apply theme to document
-   * Returns the theme that should be applied to allow UI layer to handle DOM
+   * Applies theme by delegating to DOM manipulation method
+   * @param theme - Theme to apply
    */
   private applyTheme(theme: "light" | "dark" | "auto"): void {
     this.applyThemeToDOM(theme);
@@ -48,7 +58,9 @@ export class ThemeManager {
   }
 
   /**
-   * Toggle between light and dark mode
+   * Toggles between light and dark themes
+   * If currently "auto", switches based on system preference
+   * @returns The new theme ("light" or "dark")
    */
   public toggleTheme(): "light" | "dark" {
     // Cycle: auto → dark → light → dark → light...
@@ -68,14 +80,17 @@ export class ThemeManager {
   }
 
   /**
-   * Get current theme
+   * Gets the current theme setting
+   * @returns Current theme ("light", "dark", or "auto")
    */
   public getCurrentTheme(): "light" | "dark" | "auto" {
     return this.currentTheme;
   }
 
   /**
-   * Get effective theme (resolves 'auto' to actual theme)
+   * Gets the effective theme with "auto" resolved to actual theme
+   * Checks system preference if theme is set to "auto"
+   * @returns Effective theme ("light" or "dark")
    */
   public getEffectiveTheme(): "light" | "dark" {
     if (this.currentTheme === "auto") {

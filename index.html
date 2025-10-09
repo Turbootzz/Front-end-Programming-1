@@ -89,11 +89,10 @@
           class="rate-limit-section"
           id="rate-limit-section"
           aria-label="API Rate Limit Information"
-          role="status"
           style="display: none"
         >
           <h2>API Rate Limit</h2>
-          <div id="rate-limit-info" aria-live="polite"></div>
+          <div id="rate-limit-info" role="status" aria-live="polite"></div>
         </aside>
 
         <!-- Dashboard Section -->
@@ -140,13 +139,13 @@
           </article>
         </section>
 
-        <aside
+        <div
           id="error-message"
           class="error"
           role="alert"
           aria-live="assertive"
           style="display: none"
-        ></aside>
+        ></div>
       </main>
 
       <footer class="footer">
