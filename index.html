@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/images/github-mark.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/images/github-mark.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Github Dashboard</title>
   </head>
   <body>
@@ -14,73 +14,84 @@
 
       <main class="container">
         <!-- Configuration Section -->
-        <section class="config-section">
+        <section class="config-section" aria-label="Configuration">
           <h2>Configuration</h2>
-          <form class="input-group" id="token-form">
+          <form class="input-group" id="token-form" aria-label="GitHub token form">
             <label for="github-token">GitHub Token:</label>
             <input
               type="password"
               id="github-token"
+              name="github-token"
               placeholder="Enter your GitHub token"
               pattern="^gh[a-zA-Z0-9_]{1,}$"
               title="Enter a valid GitHub token (must start with 'gh')"
+              aria-required="true"
+              aria-describedby="token-help"
               required
               minlength="20"
-            />
-            <button type="submit" id="save-token">Save Token</button>
+            >
+            <span id="token-help" class="sr-only">GitHub personal access token starting with 'gh'</span>
+            <button type="submit" id="save-token" aria-label="Save GitHub token">Save Token</button>
           </form>
-          <form class="input-group" id="repo-form">
+          <form class="input-group" id="repo-form" aria-label="Repository URL form">
             <label for="repo-url">Repository URL:</label>
             <input
               type="text"
               id="repo-url"
+              name="repo-url"
               placeholder="https://github.com/owner/repo"
               pattern=".*github\.com.*|.+/.+"
               title="Enter a valid GitHub repository URL (e.g., https://github.com/owner/repo or owner/repo)"
+              aria-required="true"
+              aria-describedby="repo-help"
               required
-            />
-            <button type="submit" id="load-dashboard">Load Dashboard</button>
+            >
+            <span id="repo-help" class="sr-only">GitHub repository URL or owner/repo format</span>
+            <button type="submit" id="load-dashboard" aria-label="Load repository dashboard">Load Dashboard</button>
           </form>
         </section>
 
         <!-- Rate Limit Section -->
-        <section
+        <aside
           class="rate-limit-section"
           id="rate-limit-section"
+          aria-label="API Rate Limit Information"
+          role="status"
           style="display: none"
         >
           <h2>API Rate Limit</h2>
-          <div id="rate-limit-info"></div>
-        </section>
+          <div id="rate-limit-info" aria-live="polite"></div>
+        </aside>
 
         <!-- Dashboard Section -->
         <section
           class="dashboard-section"
           id="dashboard-section"
+          aria-label="Repository Dashboard"
           style="display: none"
         >
-          <div class="loading" id="loading">Loading...</div>
+          <div class="loading" id="loading" role="status" aria-live="polite">Loading...</div>
 
           <!-- Repository Info -->
-          <div id="repo-info" class="card">
-            <h2>Repository Information</h2>
-            <div id="repo-details"></div>
-          </div>
+          <article id="repo-info" class="card" aria-labelledby="repo-info-title">
+            <h2 id="repo-info-title">Repository Information</h2>
+            <div id="repo-details" aria-live="polite"></div>
+          </article>
 
           <!-- Contributors -->
-          <div id="contributors" class="card">
-            <h2>Contributors</h2>
-            <div id="contributors-list"></div>
-          </div>
+          <article id="contributors" class="card" aria-labelledby="contributors-title">
+            <h2 id="contributors-title">Contributors</h2>
+            <div id="contributors-list" aria-live="polite"></div>
+          </article>
 
           <!-- File Statistics -->
-          <div id="file-stats" class="card">
-            <h2>File Type Statistics (from Pull Requests)</h2>
-            <div id="file-stats-content"></div>
-          </div>
+          <article id="file-stats" class="card" aria-labelledby="file-stats-title">
+            <h2 id="file-stats-title">File Type Statistics (from Pull Requests)</h2>
+            <div id="file-stats-content" aria-live="polite"></div>
+          </article>
         </section>
 
-        <div id="error-message" class="error" style="display: none"></div>
+        <aside id="error-message" class="error" role="alert" aria-live="assertive" style="display: none"></aside>
       </main>
 
       <footer class="footer">
